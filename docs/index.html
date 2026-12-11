@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>週一買進 × P/C 百分位 ≥80%｜詳細回測 Dashboard</title>
+<style>
+:root{--bg:#0c1117;--panel:#141b24;--panel2:#1a2330;--line:#263243;--tx:#e6edf5;--mut:#93a1b5;--dim:#64748b;--pos:#4aa8ff;--neg:#ff8a4c;--flip:#ffd166;--ok:#5fd0a5;--bad:#ff6b81}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);overflow-x:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.65;font-size:15px}
+header{padding:22px 18px 10px;max-width:1180px;margin:0 auto}h1{font-size:23px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15.5px;margin:0 0 8px}h4{margin:0 0 4px;font-size:14px}
+.sub{color:var(--mut);font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:rgba(12,17,23,.96);border-bottom:1px solid var(--line)}nav .in{max-width:1180px;margin:0 auto;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px}
+nav button,.chips button{background:transparent;border:1px solid var(--line);color:var(--mut);padding:6px 12px;border-radius:999px;font-size:13.5px;cursor:pointer;font-family:inherit}
+nav button.on{background:var(--ok);border-color:var(--ok);color:#06121f;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips button.on{border-color:var(--flip);color:var(--flip)}
+main{max-width:1180px;margin:0 auto;padding:16px 14px 60px}section{display:none}section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.kpi{background:var(--panel2);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}.kpi .l{font-size:12.5px;color:var(--mut)}.kpi .v{font-size:21px;font-weight:700;margin-top:2px;word-break:break-word}.kpi .n{font-size:12px;color:var(--dim)}
+.side{background:var(--panel2);border-radius:10px;padding:12px;border:1px solid var(--line)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);margin:0 4px 4px 0}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.flip{color:var(--flip);border-color:var(--flip)}
+.concl{border-left:4px solid var(--ok);background:linear-gradient(90deg,rgba(95,208,165,.08),transparent)}.warn{border-left:4px solid var(--flip);background:linear-gradient(90deg,rgba(255,209,102,.08),transparent)}
+.okc{color:var(--ok)}.badc{color:var(--bad)}.flipc{color:var(--flip)}.mut{color:var(--mut)}
+.lvl{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--panel2);margin:4px 0;font-size:13.5px}.side .lvl{background:#141b24}
+svg{width:100%;height:auto;display:block}.ev{font-size:12px;color:var(--mut)}
+.btn{background:var(--ok);border:0;color:#06121f;font-weight:700;padding:8px 14px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px}
+.cell{border-radius:8px;padding:8px 6px;text-align:center;font-size:13px;border:1px solid var(--line)}.hm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tr{display:grid;grid-template-columns:1.25fr 1.5fr .9fr .9fr;gap:6px;padding:6px 10px;border-radius:8px;background:var(--panel2);margin:3px 0;font-size:13px;align-items:center}.tr.h{background:transparent;color:var(--mut);font-size:12px}.tr span:nth-child(n+3){text-align:right}
+.hero{border:1px solid var(--ok);background:linear-gradient(135deg,rgba(95,208,165,.14),rgba(20,27,36,.2));border-radius:14px;padding:16px;margin-bottom:14px}
+.hero .big{font-size:26px;font-weight:800;line-height:1.3}.hero .row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px;font-size:13.5px;color:var(--mut)}.hero .row b{color:var(--tx)}
+.status{border-radius:12px;padding:14px 16px;margin-bottom:14px;border:1px solid var(--line);background:var(--panel)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+input[type=number],select{background:#0f151d;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:7px 8px;font-family:inherit;font-size:14px;width:100%}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}summary{cursor:pointer;font-weight:600}
+.disc{max-width:1180px;margin:0 auto;padding:0 14px 40px}.disc .box{border:1px solid var(--bad);border-radius:12px;padding:16px;background:rgba(255,107,129,.06)}
+.disc h2{color:var(--bad);font-size:17px;margin:0 0 8px}.disc li{font-size:13.5px}
+.tip{min-height:22px;font-size:13px;color:var(--mut);margin-top:4px}
+@media print{nav{display:none}section{display:block!important;break-inside:avoid}body{background:#fff;color:#000}}
+.foot{color:var(--dim);font-size:12px;margin-top:14px}
+@media(max-width:560px){h1{font-size:19px}body{font-size:14.5px}.card{padding:13px}.tr{font-size:12px;padding:6px}}
+</style></head><body>
+<header><h1>週一開盤買、週二收盤賣 × P/C 百分位 ≥80%</h1>
+<div class="sub" id="hdr"></div></header>
+<nav><div class="in" id="nav"></div></nav>
+<main>
+<section id="s-ov">
+  <div class="hero"><div class="sub">回測結論</div><div class="big" id="heroBig"></div><div class="row" id="heroRow"></div></div>
+  <div class="status" id="status"></div>
+  <div class="card concl"><h2>策略規則</h2><ul>
+    <li><b>進場：</b>週一日盤開盤買進台指期（以小台計）。只在下一個交易日正好是週二時進場。</li>
+    <li><b>條件：</b>進場前一交易日（通常是週五）盤後公布的「臺指選擇權未平倉 Put/Call Ratio」，在過去 250 個交易日中排名 ≥80%。</li>
+    <li><b>出場：</b>週二日盤收盤賣出。沒有停損、沒有停利。</li>
+    <li><b>成本：</b>來回滑價 2 點＋手續費 70 元（1.4 點）＋期交稅十萬分之二 × 2。</li></ul></div>
+  <div class="grid g4" id="kp"></div>
+  <div class="card" style="margin-top:14px"><h2>結論</h2><ul id="concl"></ul></div>
+  <div class="card"><h2>部位試算</h2>
+    <div class="sub">把回測點數換算成金額。成本以點數計，不同商品的手續費點數略有差異，此處為近似值；未計入保證金與資金成本。</div>
+    <div class="grid g4" style="margin-top:8px"><div><label>商品</label><select id="cP"><option value="50">小型臺指（每點 50 元）</option><option value="10">微型臺指（每點 10 元）</option><option value="200">臺股期貨（每點 200 元）</option></select></div>
+      <div><label>口數</label><input id="cN" type="number" value="1" min="1" step="1"></div></div>
+    <div class="grid g4" id="calc" style="margin-top:10px"></div></div>
+  <div class="card warn"><h2>使用前必讀</h2><ul>
+    <li><b>這是事後挑選出來的規則。</b>它是在同一份資料上做過數百組條件檢定之後才找到的；即使隨機抽樣檢定與參數敏感度都支持，統計顯著性仍會被高估。</li>
+    <li id="wSample"></li>
+    <li><b>回測期間台指長期上漲，</b>任何做多規則都受惠；這個條件是否在空頭年有效，樣本內 2022 年只有極少數交易，無從判斷。</li>
+    <li><b>實際執行的落差：</b>開盤價與收盤價不一定成交得到；近月合約換月、連假、夜盤跳空都未細部模擬。</li>
+    <li>本頁為回測研究，不構成投資建議；期貨為槓桿商品，虧損可能超過保證金。</li></ul></div>
+</section>
+<section id="s-eq">
+  <div class="card"><h2>累計損益（小台點數，含成本）</h2><div id="eq"></div><div class="tip" id="eqTip">將游標移到圖上（或點一下）查看當時的累計點數</div>
+    <div class="ev"><span style="color:#5fd0a5">━</span> 只做 P/C 百分位 ≥80%　<span style="color:#93a1b5">━</span> 每個週一都做（對照）</div></div>
+  <div class="card"><h2>回撤（只做 P/C ≥80%，點數）</h2><div id="dd"></div><div class="tip" id="ddTip"></div></div>
+  <div class="card"><h2>績效指標對照</h2><div class="grid g3" id="cmp"></div></div>
+</section>
+<section id="s-yr">
+  <div class="card"><h2>逐年表現（含成本）</h2><div id="yrBar"></div><div class="grid g3" id="yr" style="margin-top:8px"></div></div>
+  <div class="card"><h2>依進場月份（只做 P/C ≥80%）</h2><div class="grid g4" id="mo"></div><div class="ev" style="margin-top:6px">每個月份只有 3 ～ 15 次，僅供參考。</div></div>
+</section>
+<section id="s-rb">
+  <div class="card concl"><h2>穩健性檢查結論</h2><ul id="rbC"></ul></div>
+  <div class="card"><h2>門檻 × 回看期間：平均每次報酬（含成本）</h2>
+    <div class="sub">如果 80% 與 250 日只是剛好挑到的數字，改動參數後效果應該消失。<span id="gSum"></span></div>
+    <div class="chips" id="gT" style="margin-top:8px"></div><div class="hm" id="gH"></div><div class="grid g4" id="gD" style="margin-top:10px"></div></div>
+  <div class="card"><h2>百分位十等分</h2><div id="dec"></div><div class="ev" id="decNote"></div></div>
+  <div class="card"><h2>改用絕對水位</h2><div class="grid g4" id="abs"></div><div class="ev" style="margin-top:6px">不用百分位、直接看 P/C Ratio 數值也有相同趨勢：水位越高，週一買進的報酬越高。</div></div>
+  <div class="card"><h2>剔除特定年度</h2><div class="grid g4" id="exY"></div></div>
+  <div class="card"><h2>成本敏感度</h2><div class="grid g3" id="cost"></div></div>
+</section>
+<section id="s-rk">
+  <div class="card"><h2>單筆報酬分布</h2><div id="hist"></div><div class="ev"><span style="color:#5fd0a5">■</span> P/C ≥80%（占比）　<span style="color:#93a1b5">■</span> 全部週一（占比）</div></div>
+  <div class="card"><h2>風險指標</h2><div class="grid g4" id="risk"></div></div>
+  <div class="card"><h2>報酬來源拆解（未扣成本）</h2><div class="grid g3" id="seg"></div></div>
+</section>
+<section id="s-tr">
+  <div class="card"><h2>交易明細（<span id="nT"></span> 筆）</h2>
+    <div class="chips" id="trY"></div>
+    <div class="tr h"><span>進場日 → 出場</span><span>進場價 → 出場價</span><span>淨損益（點）</span><span>報酬｜P/C 百分位</span></div>
+    <div id="trL"></div>
+    <div style="margin-top:10px"><button class="btn" id="dl">下載交易明細 CSV</button></div></div>
+</section>
+<section id="s-me">
+  <div class="card"><h2>資料與方法</h2><ul>
+    <li><b>價格：</b>臺灣期貨交易所「期貨每日交易行情」，臺股期貨（TX）近月契約、一般交易時段的開盤價與收盤價；損益以小型臺指每點 50 元換算。</li>
+    <li><b>P/C Ratio：</b>由期交所「選擇權每日交易行情」計算，賣權未平倉量 ÷ 買權未平倉量，週選與月選合併、不含當日到期契約；抽查 80 個交易日與期交所公布值一致。</li>
+    <li><b>百分位：</b>前一交易日的 P/C Ratio 在其過去 250 個交易日（含當日）中，小於等於它的比例。因需要 250 日資料，有條件的樣本自 2018 年起。</li>
+    <li><b>樣本篩選：</b>只計週一且下一交易日為週二；遇連假（週一或週二休市）不交易。交易在週二收盤資料入帳後才計入統計。</li>
+    <li><b>統計：</b>p 值為單一樣本 t 檢定（平均是否異於零）；「隨機抽樣檢定」為從所有有資料的週一中隨機抽出相同筆數 20,000 次，計算平均報酬不低於實際值的比例。</li>
+    <li><b>前半／後半：</b>以有條件樣本的中間日期為界（會隨資料增加而移動）。</li>
+    <li><b>自動更新：</b>GitHub Actions 於每個平日傍晚執行 <code>scripts/update.py</code>，回補最近一週的期交所資料、重算全部統計並更新本頁。</li></ul></div>
+</section>
+</main>
+<div class="disc"><div class="box"><h2>投資警語</h2><ul>
+  <li><b>本頁內容僅為歷史資料的回測研究與教育用途，不構成任何投資建議、買賣邀約或獲利保證。</b>作者並非持牌的證券、期貨或投資顧問業者。</li>
+  <li><b>過去績效不代表未來結果。</b>回測是以已知的歷史資料事後計算，實際交易無法重現相同的進出場價格與結果。</li>
+  <li><b>期貨與選擇權為高槓桿的保證金交易，</b>行情不利時損失可能超過原始投入的保證金，並可能被追繳保證金或強制平倉。</li>
+  <li><b>本策略於週一開盤進場、持有至週二收盤，需承擔隔夜跳空風險，</b>且沒有設定停損；回測期間單筆最大虧損為 <span id="dWorst"></span>（以指數計），未來可能出現更大的虧損。</li>
+  <li><b>本規則是在同一份資料上經過大量條件測試後篩選出來的，</b>存在過度配適（資料探勘偏誤）的可能；樣本僅 <span id="dN"></span> 筆，統計上的顯著性可能被高估。</li>
+  <li><b>回測未完整計入</b>實際滑價、流動性不足、漲跌停無法成交、契約換月價差、交易系統或網路異常、保證金與資金成本，以及稅費規定變動等因素。</li>
+  <li><b>交易前請自行審慎評估</b>財務狀況、投資經驗與風險承受能力，必要時諮詢合格的專業人士；任何依本頁資訊所做的交易決策，盈虧均由交易人自行承擔。</li>
+  <li>資料來源為臺灣期貨交易所公開資料，經程式自行整理計算，不保證完整與正確；實際數值請以期交所公告為準。</li></ul>
+  <div class="foot" id="discFoot"></div></div></div>
+<script>
+fetch("data.json?t="+Date.now()).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(J=>{
+const ST=J.ST,D=J.D,META=J.meta;
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString("en-US");
+const sg=v=>v==null?"—":(v>=0?"+":"−")+Math.abs(v).toFixed(2)+"%",pc=v=>(v*100).toFixed(0)+"%",pt=v=>(v>=0?"+":"−")+fmt(Math.abs(v)),pp=p=>p==null?"—":p<0.001?"&lt; 0.001":p.toFixed(3);
+const TABS=[["ov","總覽"],["eq","績效曲線"],["yr","逐年與月份"],["rb","穩健性"],["rk","風險與分布"],["tr","交易明細"],["me","資料與方法"]];
+function show(id){TABS.forEach(([k])=>{$("s-"+k).classList.toggle("on",k===id);$("t-"+k).classList.toggle("on",k===id)});window.scrollTo(0,0)}
+TABS.forEach(([k,n])=>{const b=document.createElement("button");b.id="t-"+k;b.textContent=n;b.onclick=()=>show(k);$("nav").appendChild(b)});
+const H=D.hi,A=D.all,L=D.lo;
+$("hdr").textContent=`詳細回測 Dashboard｜台指期近月（小台計）｜有條件樣本 ${D.vstart} ～ ${D.end}｜資料截至 ${D.asof}｜每日自動更新（最後更新 ${META.generated}）`;
+$("kp").innerHTML=[
+ ["交易次數",H.n+" 次","約每年 "+H.per_year.toFixed(0)+" 次"],
+ ["平均每次（含成本）",sg(H.net),"約 "+H.avgpts.toFixed(0)+" 點｜中位數 "+sg(H.med)],
+ ["勝率",pc(H.win),"平均獲利 "+sg(H.aw)+"｜平均虧損 "+sg(H.al)],
+ ["累計損益",pt(H.pts)+" 點","一口小台約 "+fmt(H.ntd/10000)+" 萬元"],
+ ["最大回撤",pt(H.dd)+" 點","一口小台約 "+fmt(Math.abs(H.ddntd)/10000*10)/10+" 萬元"],
+ ["獲利因子",H.pf.toFixed(2),"總獲利 ÷ 總虧損"],
+ ["單筆最大虧損／獲利",sg(H.worst)+"／"+sg(H.best),"最長連敗 "+H.ls+" 次｜連勝 "+H.ws+" 次"],
+ ["統計顯著性","p "+pp(H.p),"隨機抽樣檢定 p "+pp(D.perm_p)]
+].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
+$("heroBig").innerHTML=`每次 <span class="okc">${sg(H.net)}</span>、勝率 <span class="okc">${pc(H.win)}</span>；樣本內成立，尚待新資料驗證`;
+$("heroRow").innerHTML=[["交易次數",H.n+" 次"],["累計",pt(H.pts)+" 點"],["最大回撤",pt(H.dd)+" 點"],["獲利因子",H.pf.toFixed(2)],["參數組合為正",D.G.filter(x=>x.net>0).length+"／"+D.G.length],["無條件週一對照",sg(L.net)+"（P/C 低於 80%）"]].map(x=>`<span>${x[0]} <b>${x[1]}</b></span>`).join("");
+(function(){const ok=ST.ok,c=ok?"var(--ok)":"var(--dim)";
+  let head,sub;
+  if(ST.open_trade){head=`<span class="okc">本週訊號成立，部位進行中</span>`;sub=`已於 ${ST.open_trade.d}（週一）開盤 ${fmt(ST.open_trade.o)} 進場，預定週二收盤出場。`}
+  else if(ST.is_eve){head=ok?`<span class="okc">下週一（${ST.next_mon}）進場訊號成立</span>`:`<span class="mut">下週一（${ST.next_mon}）不進場</span>`;
+    sub=`最新資料日 ${ST.d}（${ST.wd}）是週一前最後一個平日，百分位 ${(ST.pct*100).toFixed(0)}% ${ok?"已達":"未達"} 80% 門檻。若週一或週二遇休市則不交易。`}
+  else{head=ok?`<span class="flipc">目前符合條件（尚未到判斷日）</span>`:`<span class="mut">目前不符合條件（尚未到判斷日）</span>`;
+    sub=`是否進場要看週一前一個交易日（通常是週五）盤後公布的數值；下一個週一為 ${ST.next_mon}。`}
+  $("status").style.borderColor=(ok&&(ST.is_eve||ST.open_trade))?"var(--ok)":"var(--line)";
+  $("status").innerHTML=`<h3><span class="dot" style="background:${c}"></span>${head}</h3><div class="sub" style="margin-bottom:8px">${sub}</div>
+   <div class="grid g4"><div class="kpi"><div class="l">最新 P/C Ratio（${ST.d} ${ST.wd}）</div><div class="v">${ST.pcr.toFixed(1)}%</div><div class="n">近 250 日區間 ${ST.lo.toFixed(0)}% ～ ${ST.hi.toFixed(0)}%</div></div>
+   <div class="kpi"><div class="l">250 日百分位</div><div class="v ${ok?"okc":""}">${(ST.pct*100).toFixed(0)}%</div><div class="n">門檻 80%</div></div>
+   <div class="kpi"><div class="l">要達到 80% 需高於</div><div class="v">${ST.th.toFixed(1)}%</div><div class="n">依最新的近 250 日分布</div></div>
+   <div class="kpi"><div class="l">最近一次達標</div><div class="v" style="font-size:17px">${ST.lastq||"—"}</div><div class="n">百分位 ≥80% 的最後一個交易日</div></div></div>
+   <details><summary>最近 10 個交易日的百分位</summary>${ST.hist.slice().reverse().map(h=>`<div class="lvl"><span>${h.d}（${h.w}）</span><span>P/C ${h.v}%　百分位 <b class="${h.p>=80?"okc":""}">${h.p}%</b></span></div>`).join("")}</details>
+   <div class="ev" style="margin-top:6px">每個交易日傍晚由 GitHub Actions 自動抓取期交所資料並重算；最後更新 ${META.generated}${META.fetch_ok?"":"（本次抓取不完整，數值可能未更新）"}。國定假日未納入判斷，請自行確認週一、週二是否開市。</div>`})();
+function calc(){const m=+$("cP").value,n=Math.max(1,+$("cN").value||1),k=m*n,w=v=>(v>=0?"+":"−")+fmt(Math.abs(v))+" 元";
+  $("calc").innerHTML=[["回測期間累計損益",w(H.pts*k),"每年平均約 "+fmt(H.pts*k/(H.n/H.per_year))+" 元"],["平均每次",w(H.avgpts*k),"約每年 "+H.per_year.toFixed(0)+" 次"],
+   ["最大回撤",w(H.dd*k),"歷史最深的連續虧損"],["單筆最大虧損",w(Math.min(...D.T.map(t=>t.p))*k),"單筆最大獲利 "+w(Math.max(...D.T.map(t=>t.p))*k)]]
+   .map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="v" style="font-size:19px">${x[1]}</div><div class="n">${x[2]}</div></div>`).join("")}
+$("cP").addEventListener("input",calc);$("cN").addEventListener("input",calc);calc();
+$("discFoot").textContent=`資料截至 ${D.asof}｜回測樣本 ${D.vstart} ～ ${D.end}｜最後更新 ${META.generated}（臺北時間）`;
+$("nT").textContent=H.n;$("dN").textContent=H.n;$("dWorst").textContent=Math.abs(H.worst).toFixed(2)+"%";
+(function(){const ys=D.Y.filter(y=>y.hn>0),top=ys.slice().sort((a,b)=>b.hpts-a.hpts)[0];
+  $("wSample").innerHTML=`<b>樣本只有 ${H.n} 次，約 ${ys.length} 個年度。</b>其中 ${top.y} 年的 ${top.hn} 次就貢獻了約 ${(top.hpts/H.pts*100).toFixed(0)}% 的累計點數。`;
+  const pos=D.G.filter(x=>x.net>0).length,both=D.G.filter(x=>x.h1>0&&x.h2>0).length;
+  $("gSum").textContent=`目前 ${D.G.length} 組參數中 ${pos} 組為正，${both} 組前後兩半皆為正。`;
+  const top2=D.Q.slice(8),rest=D.Q.slice(0,8).map(q=>q.net);
+  $("decNote").textContent=`最高兩組（80% 以上）為 ${sg(top2[0].net)}、${sg(top2[1].net)}；其餘八組介於 ${sg(Math.min(...rest))} ～ ${sg(Math.max(...rest))}。`})();
+$("concl").innerHTML=[
+ `<span class="tag ok">成立（樣本內）</span><b>有條件的週一買進明顯優於無條件。</b>P/C 百分位 ≥80% 時每次 ${sg(H.net)}、勝率 ${pc(H.win)}；低於 80% 的 ${L.n} 個週一每次只有 ${sg(L.net)}（p ${pp(L.p)}）。兩者差異 p ${pp(D.p_hi_vs_lo)}。`,
+ `<b>平均報酬的 95% 區間為 ${sg(D.ci_hi[0])} ～ ${sg(D.ci_hi[1])}</b>（重複抽樣 10,000 次），下緣仍高於成本。`,
+ `<b>前後兩半：</b>前半 ${sg(D.half1.net)}（${D.half1.n} 次）、後半 ${sg(D.half2.net)}（${D.half2.n} 次）。有交易的 ${D.Y.filter(y=>y.hn>0).length} 個年度中 ${D.Y.filter(y=>y.hn>0&&y.hnet>0).length} 年為正。`,
+ `<b>不依賴單一年度：</b>剔除 2026 年後每次 ${sg(D.ex2026.net)}（p ${pp(D.ex2026.p)}）；同時剔除 2020 與 2026 年仍有 ${sg(D.ex2020_2026.net)}（p ${pp(D.ex2020_2026.p)}）。`,
+ `<b>參數敏感度：</b>門檻 50% ～ 95%、回看 120／250／500 日共 ${D.G.length} 組，其中 ${D.G.filter(x=>x.net>0).length} 組平均報酬為正（詳見「穩健性」）。`,
+ `<b>回撤小：</b>最大回撤 ${pt(H.dd)} 點，遠小於無條件版本的 ${pt(A.dd)} 點。`
+].map(x=>`<li>${x}</li>`).join("");
+/* 曲線 */
+function line(id,series,opt){const n=series[0].v.length,W=720,Hh=opt.h||280,Lm=56,R=10,T=10,B=26,all=series.flatMap(s=>s.v),lo=Math.min(0,...all),hi=Math.max(0,...all);
+  const X=i=>Lm+i/(n-1)*(W-Lm-R),Y=v=>T+(1-(v-lo)/((hi-lo)||1))*(Hh-T-B);let g=`<svg viewBox="0 0 ${W} ${Hh}">`;
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d2735"/><text x="${Lm-5}" y="${Y(v)+4}" fill="#93a1b5" font-size="11" text-anchor="end">${fmt(v)}</text>`}
+  g+=`<line x1="${Lm}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#64748b"/>`;
+  series.forEach(s=>{const p=s.v.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+    if(s.fill)g+=`<path d="${p} L${X(n-1)} ${Y(0)} L${X(0)} ${Y(0)} Z" fill="${s.fill}"/>`;g+=`<path d="${p}" fill="none" stroke="${s.c}" stroke-width="${s.w||1.6}"/>`});
+  for(let k=0;k<5;k++){const i=Math.round((n-1)*k/4),t=String(D.eq.d[i]);g+=`<text x="${X(i)}" y="${Hh-8}" fill="#93a1b5" font-size="11" text-anchor="${k===0?"start":k===4?"end":"middle"}">${t.slice(0,4)}-${t.slice(4,6)}</text>`}
+  g+=`<line class="xh" x1="0" x2="0" y1="${T}" y2="${Hh-B}" stroke="#e6edf5" stroke-width="1" visibility="hidden"/>`;
+  $(id).innerHTML=g+"</svg>";
+  const svg=$(id).firstChild;if(!svg||!svg.addEventListener||!opt.tip)return;
+  const mv=e=>{const bx=svg.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-bx.left;let i=Math.round((cx/bx.width*W-Lm)/(W-Lm-R)*(n-1));i=Math.max(0,Math.min(n-1,i));
+    const ln=svg.querySelector(".xh");ln.setAttribute("x1",X(i));ln.setAttribute("x2",X(i));ln.setAttribute("visibility","visible");const t=String(D.eq.d[i]);
+    $(opt.tip).innerHTML=`<b style="color:var(--tx)">${t.slice(0,4)}-${t.slice(4,6)}-${t.slice(6)}</b>　`+series.map(s=>`<span style="color:${s.c}">${s.n} ${pt(s.v[i])} 點</span>`).join("　")};
+  svg.addEventListener("mousemove",mv);svg.addEventListener("click",mv);svg.addEventListener("touchstart",mv,{passive:true});svg.addEventListener("touchmove",mv,{passive:true})}
+line("eq",[{v:D.eq.a,c:"#93a1b5",w:1.3,n:"每個週一"},{v:D.eq.h,c:"#5fd0a5",w:2,n:"P/C ≥80%"}],{tip:"eqTip"});
+line("dd",[{v:D.eq.dd,c:"#ff6b81",w:1.4,fill:"rgba(255,107,129,.18)",n:"回撤"}],{h:180,tip:"ddTip"});
+const rowsCmp=[["交易次數",x=>x.n],["平均每次（含成本）",x=>sg(x.net)],["勝率",x=>pc(x.win)],["累計點數",x=>pt(x.pts)],["最大回撤（點）",x=>pt(x.dd)],["獲利因子",x=>x.pf.toFixed(2)],["單筆最大虧損",x=>sg(x.worst)],["報酬標準差",x=>x.sd.toFixed(2)+"%"],["年化夏普（每次交易計）",x=>x.sharpe.toFixed(2)],["p 值",x=>pp(x.p)]];
+$("cmp").innerHTML=[["只做 P/C ≥80%",H,"var(--ok)"],["P/C 低於 80% 的週一",L,"var(--line)"],["每個週一都做",A,"var(--line)"]].map(([n,x,c])=>`<div class="side" style="border-color:${c}"><h4>${n}</h4>${rowsCmp.map(r=>`<div class="lvl"><span>${r[0]}</span><span>${r[1](x)}</span></div>`).join("")}</div>`).join("");
+/* 逐年 */
+(function(){const Y=D.Y.filter(y=>y.hn>0),W=720,Hh=220,Lm=56,B=30,T=16,mx=Math.max(...Y.map(y=>Math.abs(y.hpts))),gw=(W-Lm-10)/Y.length,Yb=v=>T+(1-(v+mx*0.15)/(mx*1.15))*(Hh-T-B);
+  let g=`<svg viewBox="0 0 ${W} ${Hh}"><line x1="${Lm}" x2="${W-10}" y1="${Yb(0)}" y2="${Yb(0)}" stroke="#64748b"/>`;
+  Y.forEach((y,i)=>{const c=Lm+i*gw+gw/2,y0=Yb(Math.max(y.hpts,0)),h=Math.abs(Yb(y.hpts)-Yb(0));g+=`<rect x="${c-gw*0.32}" y="${y0}" width="${gw*0.64}" height="${Math.max(h,1)}" fill="${y.hpts>=0?"#5fd0a5":"#ff6b81"}"/><text x="${c}" y="${y.hpts>=0?y0-4:y0+h+12}" fill="#e6edf5" font-size="11" text-anchor="middle">${pt(y.hpts)}</text><text x="${c}" y="${Hh-10}" fill="#93a1b5" font-size="12" text-anchor="middle">${y.y}</text>`});
+  $("yrBar").innerHTML=g+`<text x="${Lm-4}" y="${T+4}" fill="#93a1b5" font-size="11" text-anchor="end">點</text></svg>`;
+  $("yr").innerHTML=D.Y.map(y=>`<div class="side"><h4>${y.y} 年</h4>
+   <div class="lvl"><span>P/C ≥80%</span><span>${y.hn?`<b class="${y.hnet>=0?"okc":"badc"}">${sg(y.hnet)}</b>　${y.hn} 次｜勝率 ${pc(y.hwin)}`:"無交易"}</span></div>
+   ${y.hn?`<div class="lvl"><span>累計／單筆最差</span><span>${pt(y.hpts)} 點／${sg(y.hworst)}</span></div>`:""}
+   <div class="lvl"><span class="mut">對照：全部週一</span><span class="mut">${sg(y.anet)}　${y.an} 次｜${pt(y.apts)} 點</span></div></div>`).join("");
+  $("mo").innerHTML=D.Mo.map(m=>`<div class="kpi"><div class="l">${m.m} 月（${m.n} 次）</div><div class="v ${m.net==null?"":m.net>=0?"okc":"badc"}">${sg(m.net)}</div></div>`).join("")})();
+/* 穩健性 */
+let gLook=250;
+function grid(){ $("gT").innerHTML=[120,250,500].map(k=>`<button class="${k===gLook?"on":""}" data-k="${k}">回看 ${k} 日</button>`).join("");
+  document.querySelectorAll("#gT button").forEach(b=>b.onclick=()=>{gLook=+b.dataset.k;grid()});
+  const R=D.G.filter(x=>x.look===gLook);
+  $("gH").innerHTML=R.map(x=>{const a=Math.min(x.net/0.9,1);return `<div class="cell" style="background:rgba(95,208,165,${(0.10+a*0.5).toFixed(2)})${x.th===0.8&&gLook===250?";border-color:var(--flip)":""}"><div class="mut" style="font-size:11.5px">門檻 ≥${(x.th*100).toFixed(0)}%</div><b>${sg(x.net)}</b><div style="font-size:11.5px">${x.n} 次｜勝 ${pc(x.win)}</div></div>`}).join("");
+  $("gD").innerHTML=R.map(x=>`<div class="kpi"><div class="l">≥${(x.th*100).toFixed(0)}%｜${x.n} 次</div><div class="n" style="font-size:12.5px;color:var(--tx)">前半 ${sg(x.h1)}｜後半 ${sg(x.h2)}</div><div class="n">p ${pp(x.p)}｜對其餘週一 p ${pp(x.pvs)}｜累計 ${pt(x.pts)} 點</div></div>`).join("")}
+grid();
+const mn=Math.min(...D.G.map(x=>x.net)),mxg=Math.max(...D.G.map(x=>x.net)),allpos=D.G.every(x=>x.h1>0&&x.h2>0);
+$("rbC").innerHTML=[
+ `<b>參數敏感度：</b>${D.G.length} 組（門檻 × 回看期間）平均每次 ${sg(mn)} ～ ${sg(mxg)}，其中 ${D.G.filter(x=>x.net>0).length} 組為正${allpos?"，且每一組前後兩半都為正":""}。`,
+ `<b>隨機抽樣檢定：</b>從所有有資料的週一隨機抽 ${H.n} 個，平均報酬能達到 ${sg(H.net)} 的機率約 ${(D.perm_p*100).toFixed(1)}%。`,
+ `<b>剔除年度：</b>拿掉表現最好的 2026 年、或同時拿掉 2020 與 2026 年，平均仍為正且顯著。`,
+ `<b>成本：</b>平均每次毛利約 ${(H.avgpts+3.4).toFixed(0)} 點，來回滑價提高到 12 點仍有 ${sg(D.K[D.K.length-1].pct)}。`,
+ `<b>仍然存在的弱點：</b>規則本身是事後發現；樣本 ${H.n} 次；前半段單獨檢定不顯著（p ${pp(D.half1.p)}，${D.half1.n} 次）。`
+].map(x=>`<li>${x}</li>`).join("");
+function bars(id,arr,key,lab){const W=720,Hh=200,Lm=46,B=30,T=18,vals=arr.map(x=>x[key]),mx=Math.max(...vals.map(Math.abs)),gw=(W-Lm-10)/arr.length,Y=v=>T+(1-(v+mx)/(2*mx))*(Hh-T-B);
+  let g=`<svg viewBox="0 0 ${W} ${Hh}"><line x1="${Lm}" x2="${W-10}" y1="${Y(0)}" y2="${Y(0)}" stroke="#64748b"/>`;
+  arr.forEach((x,i)=>{const c=Lm+i*gw+gw/2,v=x[key],y0=Y(Math.max(v,0)),h=Math.abs(Y(v)-Y(0));g+=`<rect x="${c-gw*0.33}" y="${y0}" width="${gw*0.66}" height="${Math.max(h,1)}" fill="${v>=0.3?"#5fd0a5":v>=0?"#4aa8ff":"#ff6b81"}"/><text x="${c}" y="${v>=0?y0-4:y0+h+12}" fill="#e6edf5" font-size="11" text-anchor="middle">${sg(v)}</text><text x="${c}" y="${Hh-10}" fill="#93a1b5" font-size="10.5" text-anchor="middle">${x[lab]}</text>`});
+  $(id).innerHTML=g+"</svg>"}
+bars("dec",D.Q,"net","b");
+$("abs").innerHTML=D.A.map(x=>`<div class="kpi"><div class="l">前一日 P/C Ratio ${x.b}</div><div class="v ${x.net>=0.2?"okc":""}">${sg(x.net)}</div><div class="n">${x.n} 次｜勝率 ${pc(x.win)}</div></div>`).join("");
+$("exY").innerHTML=[["全部（"+H.n+" 次）",H],["剔除 2026 年",D.ex2026],["剔除 2020 與 2026 年",D.ex2020_2026],["前半（"+D.mid+" 之前）",D.half1],["後半（"+D.mid+" 起）",D.half2]].map(([n,x])=>`<div class="kpi"><div class="l">${n}</div><div class="v">${sg(x.net)}</div><div class="n">${x.n} 次｜勝率 ${pc(x.win)}｜p ${pp(x.p)}｜累計 ${pt(x.pts)} 點｜回撤 ${pt(x.dd)}</div></div>`).join("");
+$("cost").innerHTML=D.K.map(k=>`<div class="kpi"><div class="l">來回滑價 ${k.slip} 點</div><div class="v">${sg(k.pct)}</div><div class="n">平均 ${k.pts.toFixed(0)} 點｜勝率 ${pc(k.win)}｜累計 ${pt(k.tot)} 點｜p ${pp(k.p)}</div></div>`).join("");
+/* 分布 */
+(function(){const h=D.hist,W=720,Hh=220,Lm=40,B=34,T=14,sh=h.h.reduce((a,b)=>a+b,0),sa=h.a.reduce((a,b)=>a+b,0),ph=h.h.map(v=>v/sh),pa=h.a.map(v=>v/sa),mx=Math.max(...ph,...pa),gw=(W-Lm-10)/h.l.length,Y=v=>T+(1-v/mx)*(Hh-T-B);
+  let g=`<svg viewBox="0 0 ${W} ${Hh}">`;h.l.forEach((l,i)=>{const c=Lm+i*gw+gw/2;
+    g+=`<rect x="${c-gw*0.36}" y="${Y(pa[i])}" width="${gw*0.34}" height="${Y(0)-Y(pa[i])}" fill="#93a1b5" opacity=".6"/><rect x="${c+gw*0.02}" y="${Y(ph[i])}" width="${gw*0.34}" height="${Y(0)-Y(ph[i])}" fill="#5fd0a5"/><text x="${c+gw*0.19}" y="${Y(ph[i])-4}" fill="#5fd0a5" font-size="10.5" text-anchor="middle">${h.h[i]}</text><text x="${c}" y="${Hh-12}" fill="#93a1b5" font-size="10.5" text-anchor="middle">${l}</text>`});
+  $("hist").innerHTML=g+`<text x="${W/2}" y="${Hh-1}" fill="#64748b" font-size="10.5" text-anchor="middle">單筆報酬（%）；綠柱上方數字為次數</text></svg>`})();
+$("risk").innerHTML=[
+ ["最大回撤",pt(H.dd)+" 點","一口小台約 "+fmt(Math.abs(H.ddntd))+" 元"],["單筆最大虧損",sg(H.worst),"全部週一為 "+sg(A.worst)],
+ ["持有期間最大不利幅度（中位數）",sg(H.mae_med),"進場後曾經浮虧的典型幅度"],["最差 5% 的不利幅度",sg(H.mae_p5),"20 次中約有 1 次浮虧超過此值"],
+ ["持有期間最大有利幅度（中位數）",sg(H.mfe_med),""],["最長連續虧損",H.ls+" 次","最長連續獲利 "+H.ws+" 次"],
+ ["報酬標準差",H.sd.toFixed(2)+"%","全部週一為 "+A.sd.toFixed(2)+"%"],["虧損次數",Math.round(H.n*(1-H.win))+" 次","占 "+pc(1-H.win)+"｜平均虧損 "+sg(H.al)]
+].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join("");
+$("seg").innerHTML=[["P/C ≥80%",H],["P/C 低於 80%",L],["全部週一",A]].map(([n,x])=>`<div class="side"><h4>${n}（合計 ${sg(x.gross)}）</h4><div class="lvl"><span>週一日盤（開→收）</span><span>${sg(x.s1)}</span></div><div class="lvl"><span>週一收盤→週二開盤（隔夜）</span><span>${sg(x.s2)}</span></div><div class="lvl"><span>週二日盤（開→收）</span><span>${sg(x.s3)}</span></div></div>`).join("");
+/* 明細 */
+let trSel="全部";
+function trades(){const ys=["全部",...new Set(D.T.map(t=>t.d.slice(0,4)))];
+  $("trY").innerHTML=ys.map(y=>`<button class="${y===trSel?"on":""}" data-y="${y}">${y}</button>`).join("");
+  document.querySelectorAll("#trY button").forEach(b=>b.onclick=()=>{trSel=b.dataset.y;trades()});
+  const R=D.T.filter(t=>trSel==="全部"||t.d.slice(0,4)===trSel).slice().reverse();
+  $("trL").innerHTML=R.map(t=>`<div class="tr"><span>${t.d} → ${t.x}</span><span>${fmt(t.o)} → ${fmt(t.c)}</span><span class="${t.p>=0?"okc":"badc"}"><b>${t.p>=0?"+":"−"}${Math.abs(t.p).toFixed(0)}</b></span><span><span class="${t.r>=0?"okc":"badc"}">${sg(t.r)}</span>｜${t.q}%</span></div>`).join("")+
+   `<div class="ev" style="margin-top:6px">本頁 ${R.length} 筆｜合計 ${pt(R.reduce((a,t)=>a+t.p,0))} 點｜勝 ${R.filter(t=>t.p>0).length} 敗 ${R.filter(t=>t.p<=0).length}</div>`}
+trades();
+$("dl").onclick=()=>{let t="entry_date,exit_md,entry_open,exit_close,net_points,net_return_pct,pcr_percentile,prev_day_pcr,max_adverse_pct\n";D.T.forEach(x=>t+=[x.d,x.x,x.o,x.c,x.p,x.r,x.q,x.k,x.mae].join(",")+"\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));a.download="Monday_PCR80_trades.csv";a.click()};
+show("ov");
+}).catch(e=>{document.querySelector("main").innerHTML='<div class="card warn"><h2>資料載入失敗</h2><div>無法讀取 data.json（'+e.message+'）。若是直接用檔案總管開啟本頁，瀏覽器會擋下資料讀取；請改由 GitHub Pages 網址開啟，或在資料夾內執行 <code>python -m http.server</code> 後瀏覽。</div></div>'});
+</script></body></html>

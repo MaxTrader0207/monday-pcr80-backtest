@@ -1,0 +1,44 @@
+name: 每日更新
+
+on:
+  schedule:
+    - cron: "40 9 * * 1-5"    # 臺北時間 17:40（期交所盤後資料公布後）
+    - cron: "10 13 * * 1-5"   # 臺北時間 21:10（備援，補抓較晚公布或更正的資料）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      - name: 抓取期交所資料並重算回測
+        run: python scripts/update.py
+
+      - name: 提交更新
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data.json
+          if git diff --cached --quiet; then
+            echo "沒有變更"
+          else
+            git commit -m "data: 每日更新 $(TZ=Asia/Taipei date +%F)"
+            git push
+          fi
